@@ -1,25 +1,32 @@
-# Financial Analysis App - Local Deployment Guide
+# Financial Analysis App - Pure Quant Engine Guide
 
-This full-stack application performs real-time technical analysis using live Yahoo Finance market feeds and Gemini AI synthesis.
+This full-stack quantitative application performs real-time technical analysis using live Yahoo Finance market feeds and a deterministic, pure mathematical quantitative analysis engine (`/src/lib/quant.ts`).
+
+No external LLM tokens or API keys are required.
 
 ---
 
-## Data Source & API Integrations
+## Data Source & Quantitative Engine
 
 1. **Live Market Data (Yahoo Finance API)**
    - **Endpoint**: `https://query1.finance.yahoo.com/v8/finance/chart/{TICKER}?interval=1d&range=1y`
    - **Data Retrieved**:
-     - Live market price, day high/low range, 52-week extremes, volume.
-     - 14-period RSI (Relative Strength Index).
-     - MACD(12,26,9) Line & Signal Line.
-     - ADX(14) (Average Directional Index).
-     - SMA20, SMA50, SMA100, SMA200 (Simple Moving Averages).
-     - Volume Weighted Average Price (VWAP).
-     - Pivot Points (Pivot, S1, R1, S2, R2).
+     - Live market price, day high/low range, 52-week extremes, volume history.
 
-2. **Google Gemini AI API**
-   - Synthesizes market structure and performs automated multi-strategy trade evaluation.
-   - **Key**: Configured via `GEMINI_API_KEY` in `.env`.
+2. **Technical Indicators & Mathematical Calculations**
+   - **Relative Strength Index (RSI 14)**: Calculated using Wilder's Smoothing formula to detect overbought (>70) and oversold (<30) conditions.
+   - **Moving Average Convergence Divergence (MACD 12, 26, 9)**: Difference between 12-period EMA and 26-period EMA with 9-period Signal line and Histogram.
+   - **Average Directional Index (ADX 14)**: Trend strength index derived from +DI and -DI directional indicators (ADX >= 25 indicates strong trend).
+   - **Volume Weighted Average Price (VWAP)**: Session benchmark price weighted by volume executed at each price level (`∑(Typical Price × Vol) / ∑Vol`).
+   - **Simple Moving Averages (SMA20, SMA50, SMA100, SMA200)**: Short, medium, intermediate, and secular bull/bear regime trend baselines.
+   - **Standard Pivot Points (Pivot, S1, R1, S2, R2)**: Intraday support and resistance levels derived from daily high, low, and close prices.
+   - **Day's Range Position & 52-Week Extremes**: Exact position percentage within session range and percentage relative to 52-week high/low.
+
+3. **Multi-Strategy Evaluation & Synthesis**
+   - **Trend Following Strategy**: Evaluates breakout/retest signals based on SMA alignment and ADX trend conviction.
+   - **Mean Reversion Strategy**: Evaluates RSI oversold/overbought reversal setups relative to pivot levels.
+   - **Risk Management & Risk/Reward Ratios**: Mathematical entry, stop-loss, target 1, target 2, and R:R calculations.
+   - **Interactive Modal Explanations**: Clickable eye icon (`👁`) on any indicator row opens full mathematical formula, concept, institutional trader context, and actionable insight.
 
 ---
 
@@ -32,6 +39,15 @@ This full-stack application performs real-time technical analysis using live Yah
 
 ---
 
+### Running Unit Tests
+
+To execute the mathematical unit test suite for the quantitative engine:
+```bash
+npx tsx tests/quant.test.ts
+```
+
+---
+
 ### Option 1: Run natively with Node.js
 
 1. **Install dependencies**:
@@ -39,10 +55,9 @@ This full-stack application performs real-time technical analysis using live Yah
    npm install
    ```
 
-2. **Configure environment variables**:
+2. **Configure environment variables** (Optional):
    Create or edit `.env` in the project root:
    ```env
-   GEMINI_API_KEY=your_gemini_api_key_here
    PORT=3000
    ```
 
@@ -62,20 +77,16 @@ This full-stack application performs real-time technical analysis using live Yah
 
 ### Option 2: Run with Docker Compose
 
-1. **Set your API Key** in `.env`:
-   ```env
-   GEMINI_API_KEY=your_gemini_api_key_here
-   ```
-
-2. **Build and Launch Container**:
+1. **Build and Launch Container**:
    ```bash
    docker compose up --build -d
    ```
 
-3. **Access Application**:
+2. **Access Application**:
    Navigate to `http://localhost:3000`.
 
-4. **Stop Container**:
+3. **Stop Container**:
    ```bash
    docker compose down
    ```
+
